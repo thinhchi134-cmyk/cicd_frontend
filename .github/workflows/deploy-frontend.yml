@@ -34,6 +34,7 @@ concurrency:
 # Đây là phần khai báo các biến môi trường dùng chung cho toàn bộ workflow:
 env:
   AWS_REGION: ap-southeast-2
+  NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL || '/api/v1' }}
   ECR_REPOSITORY: documind/frontend # Tên ECR repository lưu image của frontend (check trên ECR)
   ECS_CLUSTER: documind-cluster # Tên Cluster đã tạo trong ECS dùng để chạy dự án (check trên ECS)
   ECS_SERVICE: documind-frontend-v2 # Tên Service nằm trong Cluster (LƯU Ý: frontend và backend chạy trên 2 service khác nhau)
@@ -70,8 +71,6 @@ jobs:
       # Chạy script build trong package.json.
       - name: Build frontend
         run: npm run build
-        env:
-          NEXT_PUBLIC_API_BASE: ""
 
 
 
@@ -146,7 +145,7 @@ jobs:
           sbom: false
           tags: ${{ steps.image.outputs.uri }}
           build-args: |
-            NEXT_PUBLIC_API_BASE=
+            NEXT_PUBLIC_API_URL=${{ env.NEXT_PUBLIC_API_URL }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
       
